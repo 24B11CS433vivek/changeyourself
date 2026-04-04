@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Routine Dashboard — Pro</title>
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<style>
+  /* ---------- VARIABLES ---------- */
+  :root{
+    --bg-1: #0f1724;
+    --glass-1: rgba(255,255,255,0.06);
+    --glass-2: rgba(255,255,255,0.04);
+    --muted: #a8b3c7;
+    --accent-a: #55f3d6;
+    --accent-b: #4facfe;
+    --accent-c: #7a5cff;
+    --card-radius: 18px;
+    --soft-shadow: 0 10px 30px rgba(2,6,23,0.6);
+    --glass-border: rgba(255,255,255,0.06);
+  }
+
+  /* ---------- BASE ---------- */
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;color:#e6eef8;background:linear-gradient(180deg,var(--bg-1),#081121);-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  img{display:block;max-width:100%}
+
+  /* ---------- LAYOUT ---------- */
+  .wrap{max-width:1200px;margin:28px auto;padding:20px;position:relative}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:16px}
+  .brand{display:flex;gap:12px;align-items:center}
+  .brand .hero{width:64px;height:64px;border-radius:12px;object-fit:cover;box-shadow:0 8px 30px rgba(0,0,0,0.6)}
+  .brand h1{font-size:20px;margin:0;line-height:1;color:linear-gradient(90deg,#fff,#f3f6ff)}
+  .brand p{margin:0;font-size:13px;color:var(--muted)}
+
+  /* ---------- HEADER CONTROLS ---------- */
+  .controls{display:flex;gap:10px;align-items:center}
+  .btn{background:linear-gradient(90deg,var(--accent-b),var(--accent-c));border-radius:12px;padding:8px 12px;border:none;color:#001528;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(74,80,120,0.15)}
+  .btn.alt{background:transparent;border:1px solid var(--glass-border);color:var(--muted);font-weight:600}
+  .small{font-size:13px;color:var(--muted)}
+
+  /* ---------- GRID ---------- */
+  .grid{display:grid;grid-template-columns:1fr 360px;gap:18px}
+  @media (max-width:980px){.grid{grid-template-columns:1fr}}
+  .panel{background:linear-gradient(180deg,var(--glass-1),var(--glass-2));border-radius:var(--card-radius);padding:18px;box-shadow:var(--soft-shadow);border:1px solid rgba(255,255,255,0.03);overflow:hidden}
+
+  /* ---------- LEFT: MAIN PANEL ---------- */
+  .top-row{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .welcome{display:flex;gap:12px;align-items:center}
+  .clock{font-weight:800;font-size:28px}
+  .sub-muted{color:var(--muted);font-size:13px}
+
+  /* ---------- TIMELINE ---------- */
+  .timeline{display:flex;flex-direction:column;gap:10px}
+  .time-card{display:flex;align-items:flex-start;gap:12px;padding:12px;border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,0.01),transparent);border:1px solid rgba(255,255,255,0.02);transition:transform .18s ease, box-shadow .18s ease}
+  .time-card:hover{transform:translateY(-6px);box-shadow:0 14px 40px rgba(3,10,25,0.5)}
+  .time-left{min-width:88px;color:var(--muted);font-size:13px}
+  .time-right{flex:1}
+  .time-right .title{font-weight:700;font-size:15px}
+  .time-right .note{font-size:13px;color:var(--muted);margin-top:6px}
+
+  /* ---------- HABIT TILES ---------- */
+  .habits-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:12px}
+  .habit{display:flex;flex-direction:column;align-items:center;padding:12px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.02);cursor:pointer;transition:transform .22s ease, box-shadow .22s ease}
+  .habit:hover{transform:translateY(-6px)}
+  .habit .thumb{width:72px;height:72px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));box-shadow:inset 0 6px 18px rgba(255,255,255,0.02)}
+  .habit .label{margin-top:10px;font-weight:700;text-align:center;font-size:13px}
+  .habit .sub{font-size:12px;color:var(--muted);margin-top:6px}
+
+  /* ---------- RIGHT: SIDEBAR ---------- */
+  .sidebar .stat{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .stat .ring{width:86px;height:86px;display:grid;place-items:center;border-radius:999px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015));box-shadow:inset 0 6px 18px rgba(255,255,255,0.02)}
+  .stat .meta{flex:1}
+  .stat .meta .title{font-weight:800}
+  .stat .meta .desc{font-size:13px;color:var(--muted)}
+
+  .slider{margin-top:6px}
+  input[type=range]{width:100%}
+
+  /* ---------- MONTHLY CARDS ---------- */
+  .monthly{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+  .mcard{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:linear-gradient(90deg, rgba(0,0,0,0.08), rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.02)}
+
+  /* ---------- FOOTER ---------- */
+  footer{margin-top:16px;text-align:center;color:var(--muted);font-size:13px}
+
+  /* ---------- BEAUTY: NEON ACCENTS ---------- */
+  .glow {background: linear-gradient(90deg,var(--accent-a),var(--accent-b)); -webkit-background-clip:text; color:transparent; font-weight:900}
+  .accent-pill{padding:6px 10px;border-radius:999px;background:linear-gradient(90deg,var(--accent-b),var(--accent-c));font-weight:700;color:#001528}
+
+  /* ---------- PROGRESS RING ---------- */
+  .ring-svg{transform:rotate(-90deg)}
+  .ring-label{font-weight:900;font-size:18px;color:#dff7f0}
+
+  /* ---------- SMALL HELP ---------- */
+  .muted-note{font-size:12px;color:var(--muted)}
+
+  /* ---------- ANIMATIONS ---------- */
+  @keyframes pulse {
+    0%{box-shadow:0 0 0 0 rgba(120,100,255,0.16)}
+    70%{box-shadow:0 0 0 12px rgba(120,100,255,0)}
+    100%{box-shadow:0 0 0 0 rgba(120,100,255,0)}
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:980px){
+    .sidebar{position:relative;margin-top:12px}
+  }
+</style>
+</head>
+<body>
+  <!-- Decorative canvas background (particles/wave) -->
+  <canvas id="bgc" style="position:fixed;left:0;top:0;z-index:0;pointer-events:none"></canvas>
+
+  <div class="wrap" style="position:relative;z-index:5">
+    <header class="top">
+      <div class="brand">
+        <img src="images/hero.png" alt="hero" class="hero" onerror="this.style.display='none'"/>
+        <div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <h1 style="font-size:18px;margin-right:6px">My Routine Dashboard</h1>
+            <div class="accent-pill">College 9:00 — 17:00</div>
+          </div>
+          <p class="sub-muted">Polished view of your daily habits, study & self-care</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="small">Today: <span id="todayDate" class="sub-muted"></span></div>
+        <button class="btn" id="exportBtn" title="Export progress">Export</button>
+        <button class="btn alt" id="resetDaily">Reset Day</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- LEFT -->
+      <section class="panel">
+        <div class="top-row">
+          <div class="welcome">
+            <div style="margin-right:14px">
+              <div class="clock" id="clock">--:--</div>
+              <div class="sub-muted" id="greeting">Good day</div>
+            </div>
+            <div>
+              <div class="sub-muted">Your Schedule</div>
+              <div class="muted-note" id="scheduleSub">9:00 AM — 5:00 PM (college)</div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:12px;align-items:center">
+            <div class="small muted-note">Total habits</div>
+            <div class="accent-pill" id="totalHabits">0</div>
+          </div>
+        </div>
+
+        <!-- TIMELINE -->
+        <div class="timeline" id="timeline">
+          <!-- populated by JS -->
+        </div>
+
+        <!-- HABITS -->
+        <h3 style="margin-top:14px;margin-bottom:8px">Daily Habits</h3>
+        <div class="habits-grid" id="habitsGrid">
+          <!-- populated by JS -->
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap;align-items:center">
+          <button class="btn" id="markAll">Mark All Done</button>
+          <button class="btn alt" id="unmarkAll">Clear Daily</button>
+          <div style="flex:1"></div>
+          <div class="muted-note">Tip: press <strong>D</strong> to mark today's streak quick</div>
+        </div>
+      </section>
+
+      <!-- RIGHT (SIDEBAR) -->
+      <aside class="panel sidebar">
+        <div class="stat" style="align-items:flex-start">
+          <div class="ring" id="progressRingWrap">
+            <!-- SVG ring injected by JS -->
+          </div>
+          <div class="meta">
+            <div class="title glow" id="progressPercent">0%</div>
+            <div class="desc sub-muted">Daily completion</div>
+            <div style="margin-top:8px" class="muted-note">Habits done / total: <span id="doneCount">0</span> / <span id="allCount">0</span></div>
+          </div>
+        </div>
+
+        <!-- water -->
+        <div style="margin-top:6px">
+          <div class="small">Water Intake</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
+            <img src="images/water.png" alt="water" style="width:52px;height:52px;border-radius:12px;object-fit:cover;box-shadow:0 6px 18px rgba(0,0,0,0.4)" onerror="this.style.display='none'"/>
+            <div style="flex:1">
+              <div style="font-weight:800" id="waterText">0.0 L</div>
+              <div class="slider"><input id="waterRange" type="range" min="0" max="3000" step="50"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- phone -->
+        <div style="margin-top:14px">
+          <div class="small">Phone entertainment (min/day)</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
+            <img src="images/phone.png" alt="phone" style="width:52px;height:52px;border-radius:12px;object-fit:cover" onerror="this.style.display='none'"/>
+            <div style="flex:1">
+              <div style="font-weight:800" id="phoneText">60</div>
+              <div class="slider"><input id="phoneRange" type="range" min="0" max="240" step="5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- calls -->
+        <div style="margin-top:14px">
+          <div class="small">Calls (min/day)</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
+            <div style="width:52px;height:52px;border-radius:12px;background:linear-gradient(90deg,var(--accent-a),var(--accent-b));display:grid;place-items:center;font-weight:900;color:#001528">☎</div>
+            <div style="flex:1">
+              <div style="font-weight:800" id="callsText">30</div>
+              <div class="slider"><input id="callsRange" type="range" min="0" max="180" step="5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- monthly -->
+        <h4 style="margin-top:16px;margin-bottom:8px">Monthly</h4>
+        <div class="monthly">
+          <div class="mcard">
+            <img src="images/fruits.png" alt="fruits" style="width:56px;height:56px;border-radius:10px;object-fit:cover" onerror="this.style.display='none'"/>
+            <div style="flex:1">
+              <div style="font-weight:800">Fruits</div>
+              <div class="muted-note">Goal: 2 times/month</div>
+            </div>
+            <div style="text-align:right">
+              <div id="fruitsCount" style="font-weight:900">0</div>
+              <div class="muted-note">this month</div>
+            </div>
+          </div>
+
+          <div class="mcard">
+            <img src="images/outside-food.png" alt="outside food" style="width:56px;height:56px;border-radius:10px;object-fit:cover" onerror="this.style.display='none'"/>
+            <div style="flex:1">
+              <div style="font-weight:800">Outside Food</div>
+              <div class="muted-note">Max: 3 / month</div>
+            </div>
+            <div style="text-align:right">
+              <div id="outsideCount" style="font-weight:900">0</div>
+              <div class="muted-note">this month</div>
+            </div>
+          </div>
+
+          <div class="mcard">
+            <img src="images/bedsheet.png" alt="bedsheet" style="width:56px;height:56px;border-radius:10px;object-fit:cover" onerror="this.style.display='none'"/>
+            <div style="flex:1">
+              <div style="font-weight:800">Bedsheets</div>
+              <div class="muted-note">Wash once / month</div>
+            </div>
+            <div>
+              <button class="btn alt" id="bedsheetBtn">Mark</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn alt" id="importBtn">Import</button>
+          <button class="btn" id="downloadBtn">Download JSON</button>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      Built for you • Keep consistent — small daily wins add up ✨
+    </footer>
+  </div>
+
+<script>
+/* =========================
+   DATA / CONFIG (uses your exact filenames)
+   ========================= */
+const IMAGES = {
+  hero: 'images/hero.png',
+  heroBg: 'images/hero-bg.png',
+  fruits: 'images/fruits.png',
+  lunchbox: 'images/lunchbox.png',
+  course: 'images/course.png',
+  study: 'images/study.png',
+  outside: 'images/outside-food.png',
+  sleep: 'images/sleep.png',
+  clothes: 'images/clothes.png',
+  iron: 'images/iron.png',
+  water: 'images/water.png',
+  buttermilk: 'images/buttermilk.png',
+  bedsheet: 'images/bedsheet.png',
+  skincare: 'images/skincare.png',
+  phone: 'images/phone.png'
+};
+
+const SCHEDULE = [
+  {time:'6:00 AM', text:'Wake up & drink 1 glass of water'},
+  {time:'6:10 - 6:40', text:'Freshen up + exercise / stretch'},
+  {time:'6:40 - 7:10', text:'Bath + skincare (mild face wash & light gel)'},
+  {time:'7:10 - 7:40', text:'Prepare & pack lunch box + breakfast'},
+  {time:'7:40 - 8:20', text:'Quick revision'},
+  {time:'8:40 - 9:00', text:'Leave for college / final checks'},
+  {time:'9:00 - 5:00', text:'College — take your lunch box, drink water regularly'},
+  {time:'5:30 - 6:00', text:'Snack + rest'},
+  {time:'6:00 - 7:00', text:'Course Sera (1 hr)'},
+  {time:'7:00 - 8:30', text:'College subjects (1.5 hr)'},
+  {time:'8:30 - 9:00', text:'Dinner'},
+  {time:'9:00 - 9:40', text:'Study (40 min)'},
+  {time:'9:40 - 10:00', text:'Wash clothes / iron if needed + skincare'},
+  {time:'10:00 PM', text:'Sleep (sharp)'}
+];
+
+const HABITS = [
+  {id:'fruits', title:'Eat fruits', img:IMAGES.fruits, monthly:true},
+  {id:'lunch', title:'Take lunch box', img:IMAGES.lunchbox},
+  {id:'course', title:'Course Sera 1hr', img:IMAGES.course},
+  {id:'study', title:'College subjects', img:IMAGES.study},
+  {id:'outside', title:'Eat outside', img:IMAGES.outside, monthly:true},
+  {id:'sleep', title:'Sleep 10:00 PM', img:IMAGES.sleep},
+  {id:'clothes', title:'Wash clothes', img:IMAGES.clothes},
+  {id:'iron', title:'Iron uniform', img:IMAGES.iron},
+  {id:'water', title:'Drink 2L water', img:IMAGES.water},
+  {id:'buttermilk', title:'Buttermilk (Sun)', img:IMAGES.buttermilk},
+  {id:'bedsheet', title:'Wash bedsheets', img:IMAGES.bedsheet, monthly:true},
+  {id:'skincare', title:'Skincare / oil-free face', img:IMAGES.skincare},
+  {id:'phone', title:'Phone entertainment', img:IMAGES.phone}
+];
+
+/* =========================
+   STORAGE / STATE
+   ========================= */
+const KEY = 'routine_pro_v1';
+function defaultState(){
+  return {
+    date: todayStr(),
+    habitsDaily: {},     // id => true
+    monthlyCounts: {fruits:0, outside:0, bedsheet:0},
+    waterMl: 0,
+    phoneLimit: 60,
+    callsLimit: 30,
+    bedsheetMarked: false
+  };
+}
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+
+function load(){
+  let raw = localStorage.getItem(KEY);
+  if(!raw) return defaultState();
+  try{
+    const st = JSON.parse(raw);
+    // reset daily if date changed
+    if(st.date !== todayStr()){
+      st.date = todayStr();
+      st.habitsDaily = {};
+      st.waterMl = 0;
+    }
+    st.monthlyCounts = st.monthlyCounts || {fruits:0,outside:0,bedsheet:0};
+    return Object.assign(defaultState(), st);
+  }catch(e){
+    return defaultState();
+  }
+}
+function save(st){ localStorage.setItem(KEY, JSON.stringify(st)); }
+
+/* =========================
+   RENDERERS
+   ========================= */
+const state = load();
+
+function $(s){ return document.querySelector(s); }
+function $all(s){ return Array.from(document.querySelectorAll(s)); }
+
+function renderClock(){
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2,'0');
+  const mm = String(now.getMinutes()).padStart(2,'0');
+  $('#clock').textContent = hh + ':' + mm;
+  const greeting = now.getHours() < 12 ? 'Good morning' : (now.getHours() < 18 ? 'Good afternoon' : 'Good evening');
+  $('#greeting').textContent = greeting;
+  $('#todayDate').textContent = now.toLocaleDateString();
+}
+
+function renderTimeline(){
+  const out = $('#timeline');
+  out.innerHTML = '';
+  SCHEDULE.forEach(s=>{
+    const div = document.createElement('div');
+    div.className = 'time-card';
+    div.innerHTML = `<div class="time-left">${s.time}</div>
+                     <div class="time-right"><div class="title">${s.text}</div>
+                     <div class="note">${s.time==='9:00 - 5:00' ? 'Remember to take your lunch box' : ''}</div></div>`;
+    out.appendChild(div);
+  });
+}
+
+function renderHabits(){
+  const grid = $('#habitsGrid'); grid.innerHTML = '';
+  HABITS.forEach(h=>{
+    const el = document.createElement('div');
+    el.className = 'habit';
+    el.dataset.id = h.id;
+    const done = !!state.habitsDaily[h.id];
+    el.innerHTML = `<div class="thumb"><img src="${h.img}" alt="${h.title}" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'"/></div>
+                    <div class="label">${h.title}</div>
+                    <div class="sub">${h.monthly ? 'monthly/track' : 'daily'}</div>`;
+    if(done) el.style.boxShadow = '0 12px 40px rgba(90,160,255,0.12), inset 0 -6px 18px rgba(10,30,80,0.06)';
+    el.addEventListener('click', ()=>{ toggleHabit(h.id); });
+    grid.appendChild(el);
+  });
+  $('#allCount').textContent = HABITS.length;
+  $('#totalHabits').textContent = HABITS.length;
+}
+
+function renderSidebar(){
+  // progress
+  const done = Object.keys(state.habitsDaily || {}).filter(k=>state.habitsDaily[k]).length;
+  const total = HABITS.length;
+  const pct = Math.round((done/total)*100);
+  $('#doneCount').textContent = done;
+  $('#progressPercent').textContent = pct + '%';
+  renderRing(pct);
+
+  // water
+  $('#waterText').textContent = (Math.round((state.waterMl/1000)*10)/10).toFixed(1) + ' L';
+  $('#waterRange').value = state.waterMl;
+
+  // phone/calls
+  $('#phoneText').textContent = state.phoneLimit;
+  $('#phoneRange').value = state.phoneLimit;
+  $('#callsText').textContent = state.callsLimit;
+  $('#callsRange').value = state.callsLimit;
+
+  // monthly
+  $('#fruitsCount').textContent = state.monthlyCounts.fruits || 0;
+  $('#outsideCount').textContent = state.monthlyCounts.outside || 0;
+  // bedsheet label
+  $('#bedsheetBtn').textContent = state.bedsheetMarked ? 'Done' : 'Mark';
+}
+
+/* =========================
+   PROGRESS RING (SVG)
+   ========================= */
+function renderRing(percent){
+  const wrap = document.getElementById('progressRingWrap');
+  const size = 86, stroke = 8;
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  wrap.innerHTML = `<svg width="${size}" height="${size}" class="ring-svg">
+    <defs>
+      <linearGradient id="gA" x1="0" x2="1"><stop offset="0" stop-color="${getComputedStyle(document.documentElement).getPropertyValue('--accent-a') || '#55f3d6'}"/><stop offset="1" stop-color="${getComputedStyle(document.documentElement).getPropertyValue('--accent-c') || '#7a5cff'}"/></linearGradient>
+    </defs>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="rgba(255,255,255,0.06)" stroke-width="${stroke}" fill="none"></circle>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="url(#gA)" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - percent/100)}" fill="none" transform="rotate(-90 ${size/2} ${size/2})"></circle>
+  </svg>`;
+}
+
+/* =========================
+   ACTIONS
+   ========================= */
+function toggleHabit(id){
+  state.habitsDaily = state.habitsDaily || {};
+  state.habitsDaily[id] = !state.habitsDaily[id];
+  save(state);
+  renderHabits();
+  renderSidebar();
+}
+
+function markAll(){
+  state.habitsDaily = {};
+  HABITS.forEach(h => state.habitsDaily[h.id] = true);
+  save(state);
+  renderHabits();
+  renderSidebar();
+}
+
+function clearDaily(){
+  state.habitsDaily = {};
+  save(state);
+  renderHabits();
+  renderSidebar();
+}
+
+function incMonthly(key){
+  state.monthlyCounts = state.monthlyCounts || {};
+  state.monthlyCounts[key] = (state.monthlyCounts[key] || 0) + 1;
+  save(state);
+  renderSidebar();
+}
+
+function toggleBedsheet(){
+  state.bedsheetMarked = !state.bedsheetMarked;
+  save(state);
+  renderSidebar();
+}
+
+/* water slider handler */
+function setWaterMl(v){
+  state.waterMl = +v;
+  save(state);
+  renderSidebar();
+}
+
+/* phone / calls handlers */
+function setPhone(v){ state.phoneLimit = +v; save(state); renderSidebar(); }
+function setCalls(v){ state.callsLimit = +v; save(state); renderSidebar(); }
+
+/* export/import */
+function exportState(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'routine-backup.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importState(){
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json,application/json';
+  input.onchange = (e)=>{
+    const f = e.target.files[0];
+    if(!f) return;
+    const r = new FileReader();
+    r.onload = evt => {
+      try{
+        const parsed = JSON.parse(evt.target.result);
+        // minimal validation
+        parsed.date = parsed.date || todayStr();
+        parsed.monthlyCounts = parsed.monthlyCounts || {fruits:0,outside:0,bedsheet:0};
+        Object.assign(state, parsed);
+        save(state);
+        renderAll();
+        alert('Imported successfully');
+      }catch(err){ alert('Invalid JSON'); }
+    };
+    r.readAsText(f);
+  };
+  input.click();
+}
+
+/* download JSON current state */
+function downloadCurrent(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'routine-current.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* reset daily (not monthly) */
+function resetDaily(){
+  if(!confirm('Reset daily progress?')) return;
+  state.habitsDaily = {};
+  state.waterMl = 0;
+  save(state);
+  renderAll();
+}
+
+/* keyboard shortcut D to toggle mark all */
+window.addEventListener('keydown', (e) => { if(e.key.toLowerCase() === 'd'){ markAll(); } });
+
+/* =========================
+   INITIALIZE / EVENTS
+   ========================= */
+function renderAll(){
+  renderClock(); renderTimeline(); renderHabits(); renderSidebar();
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  // UI wiring
+  $('#markAll').addEventListener('click', markAll);
+  $('#unmarkAll').addEventListener('click', clearDaily);
+  $('#bedsheetBtn').addEventListener('click', ()=>{ toggleBedsheet(); $('#bedsheetBtn').textContent = state.bedsheetMarked ? 'Done' : 'Mark' });
+  $('#waterRange').addEventListener('input', (e)=> setWaterMl(e.target.value));
+  $('#phoneRange').addEventListener('input', (e)=> setPhone(e.target.value));
+  $('#callsRange').addEventListener('input', (e)=> setCalls(e.target.value));
+  $('#exportBtn').addEventListener('click', exportState);
+  $('#importBtn').addEventListener('click', importState);
+  $('#downloadBtn').addEventListener('click', downloadCurrent);
+  $('#resetDaily').addEventListener('click', resetDaily);
+
+  // dynamic clock update every 15s
+  renderAll();
+  setInterval(renderClock, 15000);
+
+  // animate background canvas
+  initBgCanvas();
+
+  // small interval to save and re-render progress ring smoother
+  setInterval(()=>{ save(state); renderSidebar(); }, 2000);
+});
+
+/* =========================
+   BACKGROUND CANVAS (particles + wave)
+   ========================= */
+function initBgCanvas(){
+  const canvas = document.getElementById('bgc');
+  const ctx = canvas.getContext('2d');
+  function resize(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+
+  // simple moving gradient waves
+  let t0 = 0;
+  function draw(t){
+    t0 = t/1000;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    // radial translucent glow top-right
+    const rad = ctx.createRadialGradient(canvas.width*0.75, canvas.height*0.15, 20, canvas.width*0.75, canvas.height*0.15, canvas.width*0.8);
+    rad.addColorStop(0, 'rgba(122,92,255,0.10)');
+    rad.addColorStop(1, 'rgba(20,30,60,0)');
+    ctx.fillStyle = rad; ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    // sine waves
+    for(let i=0;i<3;i++){
+      ctx.beginPath();
+      const hue = 210 + i*30;
+      ctx.strokeStyle = `hsla(${hue},90%,60%,${0.06 + i*0.02})`;
+      ctx.lineWidth = 2 + i;
+      const amp = 40 + i*20;
+      const freq = 0.0015 + i*0.001;
+      const yoff = canvas.height*0.6 + i*40;
+      ctx.moveTo(0,yoff);
+      for(let x=0; x<=canvas.width; x+=6){
+        const y = yoff + Math.sin((x*freq) + t0*(0.6+i*0.4))*amp;
+        ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+    }
+
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+}
+
+/* =========================
+   END
+   ========================= */
+</script>
+</body>
+</html>
